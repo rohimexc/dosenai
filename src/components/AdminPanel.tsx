@@ -26,6 +26,7 @@ import {
 import {
   formatShortDate,
   getRemainingDays,
+  getRemainingLabel,
 } from '../data/adminDefaults';
 import { TOOL_CATEGORIES } from '../data/tools';
 import { Select } from './Select';
@@ -598,7 +599,7 @@ export function AdminPanel({
                             ? 'Akses permanen'
                             : isExpired
                             ? `Kedaluwarsa (${Math.abs(days)} hari lalu)`
-                            : `${days} hari lagi`}
+                            : getRemainingLabel(u.expiresAt)}
                         </p>
                       </td>
                       <td className="px-4 py-3.5">
@@ -709,7 +710,7 @@ export function AdminPanel({
                       ))}
                     </div>
                     <span className={`font-mono text-[11px] font-bold ${isExpired ? 'text-[#DC2626]' : ''}`}>
-                      {days === null ? 'Selamanya' : isExpired ? 'Kedaluwarsa' : `${days} hari lagi`}
+                      {getRemainingLabel(u.expiresAt)}
                     </span>
                   </div>
 

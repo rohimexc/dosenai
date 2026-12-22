@@ -187,8 +187,28 @@ export const DEFAULT_MANAGED_USERS: ManagedUser[] = [
   },
 ];
 
+export function parseExpiryDate(expiresAt: string | null): Date | null {
+  if (!expiresAt) return null;
+  const isIsoDateTime = expiresAt.includes('T');
+  const d = new Date(isIsoDateTime ? expiresAt : `${expiresAt}T23:59:59`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export function isAccessExpired(expiresAt: string | null): boolean {
+  const exp = parseExpiryDate(expiresAt);
+  if (!exp) return false;
+  return exp.getTime() < Date.now();
+}
+
 export function getRemainingDays(expiresAt: string | null): number | null {
   if (!expiresAt) return null;
+  if (expiresAt.includes('T')) {
+    const exp = parseExpiryDate(expiresAt);
+    if (!exp) return null;
+    const diffMs = exp.getTime() - Date.now();
+    if (diffMs < 0) return -1;
+    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  }
   const now = new Date();
   now.setHours(0, 0, 0, 0);
   const exp = new Date(`${expiresAt}T00:00:00`);
@@ -196,9 +216,40 @@ export function getRemainingDays(expiresAt: string | null): number | null {
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 }
 
+export function getRemainingLabel(expiresAt: string | null): string {
+  if (!expiresAt) return 'Selamanya';
+  const exp = parseExpiryDate(expiresAt);
+  if (!exp) return expiresAt;
+  const diffMs = exp.getTime() - Date.now();
+  if (diffMs <= 0) return 'Kedaluwarsa';
+
+  // For sub-day / ISO timestamp expiry (like Google 1-hour demo)
+  if (expiresAt.includes('T') && diffMs < 24 * 60 * 60 * 1000) {
+    const totalMinutes = Math.ceil(diffMs / (1000 * 60));
+    if (totalMinutes <= 60) return `${totalMinutes} menit lagi`;
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    return mins > 0 ? `${hours} jam ${mins} mnt` : `${hours} jam lagi`;
+  }
+
+  const days = getRemainingDays(expiresAt);
+  if (days === null) return 'Selamanya';
+  if (days < 0) return 'Kedaluwarsa';
+  return `${days} hari lagi`;
+}
+
 export function formatShortDate(dateStr: string | null): string {
   if (!dateStr) return 'Selamanya';
   try {
+    if (dateStr.includes('T')) {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(dateStr));
+    }
     return new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'short',

@@ -40,7 +40,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { formatShortDate, getRemainingDays } from '../data/adminDefaults';
+import { formatShortDate, getRemainingLabel } from '../data/adminDefaults';
 import { TOOLS, TOOL_CATEGORIES } from '../data/tools';
 import type {
   AIProviderItem,
@@ -582,7 +582,7 @@ export function Workspace({
   }, [savedDocs, docCategoryFilter, searchQuery]);
 
   const currentRole = currentUser.role;
-  const remainingDays = getRemainingDays(currentUser.expiresAt);
+  const remainingLabel = getRemainingLabel(currentUser.expiresAt);
 
   const activeModel = useMemo(
     () => aiProviders.find((p) => p.isActive) || aiProviders[0] || { id: 'default', name: 'Default AI', model: 'belum-diatur', apiKey: '', isActive: true },
@@ -971,7 +971,7 @@ export function Workspace({
                         {currentRole === 'admin' ? 'Admin' : 'User'}
                       </span>
                       <span className="text-[10px] font-mono font-semibold" style={{ color: 'var(--text-muted)' }}>
-                        {remainingDays === null ? 'Selamanya' : `${Math.max(0, remainingDays)} hari lagi`}
+                        {remainingLabel}
                       </span>
                     </div>
                     <p className="text-xs font-extrabold truncate" style={{ color: 'var(--text-heading)' }}>

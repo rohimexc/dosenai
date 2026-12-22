@@ -13,7 +13,7 @@ import {
   DEFAULT_BOT_CONFIG,
   DEFAULT_MANAGED_USERS,
   DEFAULT_SHEETS_CONFIG,
-  getRemainingDays,
+  isAccessExpired,
 } from './data/adminDefaults';
 import { DEFAULT_SETTINGS } from './data/tools';
 import type {
@@ -160,27 +160,26 @@ export function App() {
       if (existing.status === 'suspended') {
         return { ok: false, error: 'Akun Google ini sedang disuspend oleh Admin.' };
       }
-      const days = getRemainingDays(existing.expiresAt);
-      if (days !== null && days < 0) {
-        return { ok: false, error: 'Masa akses akun Google ini telah berakhir. Hubungi Admin.' };
+      if (isAccessExpired(existing.expiresAt)) {
+        return { ok: false, error: 'Batas akses demo 1 jam untuk akun Google ini telah berakhir. Hubungi Admin untuk perpanjangan.' };
       }
       handleLoginSuccess(existing);
       return { ok: true };
     }
 
-    const exp = new Date();
-    exp.setDate(exp.getDate() + 7);
+    // Batas akses demo login Google: 1 jam sejak login pertama
+    const exp = new Date(Date.now() + 60 * 60 * 1000);
     const newUser: ManagedUser = {
       id: `usr-g-${Date.now()}`,
       name,
       email: normalized,
       password: '',
-      institution: 'Google Account',
+      institution: 'Google Account (Demo 1 Jam)',
       role: 'user',
       plan: 'trial',
       status: 'aktif',
       allowedCategories: ['kurikulum', 'asesmen'],
-      expiresAt: exp.toISOString().split('T')[0],
+      expiresAt: exp.toISOString(),
       createdAt: new Date().toISOString().split('T')[0],
     };
 
@@ -204,6 +203,21 @@ export function App() {
     setView('login');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
+
+  // Auto-logout saat batas waktu demo (mis. Google 1 jam) berakhir
+  useEffect(() => {
+    if (!currentUser || !currentUser.expiresAt || !currentUser.expiresAt.includes('T')) return;
+    if (isAccessExpired(currentUser.expiresAt)) {
+      handleLogout();
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (isAccessExpired(currentUser.expiresAt)) {
+        handleLogout();
+      }
+    }, 30 * 1000);
+    return () => window.clearInterval(timer);
+  }, [currentUser]);
 
   const handleSaveSettings = (next: LecturerSettings) => {
     setSettings(next);

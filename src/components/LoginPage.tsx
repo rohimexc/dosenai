@@ -10,7 +10,7 @@ import {
   Mail,
   X,
 } from 'lucide-react';
-import { getRemainingDays } from '../data/adminDefaults';
+import { isAccessExpired } from '../data/adminDefaults';
 import type { ManagedUser, ThemeMode } from '../types';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -74,8 +74,7 @@ export function LoginPage({
         return;
       }
 
-      const days = getRemainingDays(matched.expiresAt);
-      if (days !== null && days < 0) {
+      if (isAccessExpired(matched.expiresAt)) {
         setError('Masa akses akun Anda telah berakhir. Silakan hubungi Admin untuk perpanjangan.');
         setIsSubmitting(false);
         return;
@@ -376,7 +375,7 @@ export function LoginPage({
 
             <form onSubmit={handleGoogleSubmit} className="p-5 space-y-4">
               <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Masukkan akun Google Anda untuk melanjutkan ke <strong>Dosen AI</strong>. Akun baru akan otomatis terdaftar sebagai User (Trial 7 hari) dan dapat diatur oleh Admin.
+                Masukkan akun Google Anda untuk melanjutkan ke <strong>Dosen AI</strong>. Akun baru otomatis mendapat akses <strong>demo 1 jam</strong> dan dapat diperpanjang oleh Admin.
               </p>
 
               {googleError && (
