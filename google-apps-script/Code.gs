@@ -35,6 +35,95 @@ const DOC_HEADERS = [
 const SETTINGS_HEADERS = ['userId', 'userEmail', 'settingsJson', 'updatedAt'];
 const AI_HEADERS = ['id', 'name', 'model', 'apiKey', 'baseUrl', 'isActive'];
 
+/**
+ * JALANKAN FUNGSI INI PERTAMA KALI (klik Run pada "setupDatabase")
+ * 1. Memancing semua izin Google (Sheets, Drive, Mail, UrlFetch)
+ * 2. Membuat / memperbarui 4 sheet database & header tanpa menghapus data lama
+ * 3. Membuat / membuka folder induk Google Drive "DosenAI_Files"
+ * 4. Menambahkan akun Admin default bila sheet Users masih kosong
+ * 5. Mencetak URL & ID Spreadsheet + Drive ke Execution Log
+ */
+function setupDatabase() {
+  const ss = getSpreadsheet();
+  const rootFolder = getRootDriveFolder();
+
+  const definitions = [
+    { name: SHEET_NAMES.USERS, headers: USER_HEADERS },
+    { name: SHEET_NAMES.DOCS, headers: DOC_HEADERS },
+    { name: SHEET_NAMES.AI_PROVIDERS, headers: AI_HEADERS },
+    { name: SHEET_NAMES.SETTINGS, headers: SETTINGS_HEADERS },
+  ];
+
+  definitions.forEach(function (def) {
+    const sheet = getOrCreateSheet(ss, def.name, def.headers);
+    ensureHeadersAndStyle(sheet, def.headers);
+  });
+
+  // Tambahkan akun Admin default jika sheet Users masih kosong (hanya header)
+  const usersSheet = ss.getSheetByName(SHEET_NAMES.USERS);
+  if (usersSheet.getLastRow() <= 1) {
+    const adminFolder = getOrCreateUserFolder('admin@dosenai.id', 'Dr. Demo Dosen, M.Pd.');
+    usersSheet.appendRow([
+      'usr-admin-1',
+      'Dr. Demo Dosen, M.Pd.',
+      'admin@dosenai.id',
+      'admin123',
+      'Universitas Negeri Nusantara',
+      'admin',
+      'unlimited',
+      'aktif',
+      'kurikulum,asesmen,tridharma',
+      '',
+      new Date().toISOString().split('T')[0],
+      adminFolder.getId(),
+    ]);
+    Logger.log('Akun Admin default ditambahkan: admin@dosenai.id / admin123');
+  }
+
+  // Pancing izin MailApp (aman, hanya membaca sisa kuota harian)
+  const mailQuota = MailApp.getRemainingDailyQuota();
+
+  Logger.log('=== SETUP DOSEN AI SELESAI ===');
+  Logger.log('Spreadsheet ID  : ' + ss.getId());
+  Logger.log('Spreadsheet URL : ' + ss.getUrl());
+  Logger.log('Drive Folder ID : ' + rootFolder.getId());
+  Logger.log('Drive Folder URL: ' + rootFolder.getUrl());
+  Logger.log('Sisa kuota Email: ' + mailQuota + ' / hari');
+
+  return {
+    ok: true,
+    spreadsheetId: ss.getId(),
+    spreadsheetUrl: ss.getUrl(),
+    driveFolderId: rootFolder.getId(),
+    driveFolderUrl: rootFolder.getUrl(),
+    mailQuotaRemaining: mailQuota,
+  };
+}
+
+function ensureHeadersAndStyle(sheet, requiredHeaders) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const existingHeaders = sheet.getLastRow() >= 1
+    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); })
+    : [];
+
+  // Tambahkan kolom baru yang belum ada tanpa menghapus data lama
+  let nextCol = existingHeaders.filter(Boolean).length;
+  requiredHeaders.forEach(function (header) {
+    if (existingHeaders.indexOf(header) === -1) {
+      nextCol += 1;
+      sheet.getRange(1, nextCol).setValue(header);
+    }
+  });
+
+  // Rapikan tampilan baris header (Deep Navy #142B50, teks putih tebal, freeze)
+  const totalCols = Math.max(sheet.getLastColumn(), requiredHeaders.length);
+  const headerRange = sheet.getRange(1, 1, 1, totalCols);
+  headerRange.setBackground('#142B50');
+  headerRange.setFontColor('#FFFFFF');
+  headerRange.setFontWeight('bold');
+  sheet.setFrozenRows(1);
+}
+
 function getSpreadsheet() {
   if (SPREADSHEET_ID) {
     return SpreadsheetApp.openById(SPREADSHEET_ID);
