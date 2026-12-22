@@ -339,6 +339,10 @@ export function LoginPage({
               </svg>
               <span>Masuk dengan Google</span>
             </button>
+
+            <p className="text-[11px] sm:text-xs text-center leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              Ingin mencoba demo fitur? Pilih <strong>Masuk dengan Google</strong> untuk mendapatkan akses demo selama <strong>1 jam</strong>.
+            </p>
           </div>
         </div>
       </main>
