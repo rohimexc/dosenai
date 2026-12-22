@@ -1949,14 +1949,23 @@ export function Workspace({
                 Tool <strong>{lockedToolModal.name}</strong> ({lockedToolModal.categoryLabel}) belum aktif untuk akun Anda. Hubungi Admin atau upgrade ke paket <strong>Unlimited (Rp120.000 / semester)</strong>.
               </p>
             </div>
-            <div className="flex items-center justify-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <a
+                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-5 h-[40px] rounded-xl text-xs font-extrabold cursor-pointer transition-transform hover:-translate-y-0.5"
+                style={{ backgroundColor: '#FFBA49', color: '#142B50' }}
+              >
+                Beli Paket Unlimited
+              </a>
               <button
                 type="button"
                 onClick={() => setLockedToolModal(null)}
-                className="px-5 h-[40px] rounded-xl text-xs font-bold text-white cursor-pointer"
-                style={{ backgroundColor: 'var(--accent-teal)' }}
+                className="px-5 h-[40px] rounded-xl text-xs font-bold border cursor-pointer"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
               >
-                Mengerti
+                Nanti Saja
               </button>
             </div>
           </div>

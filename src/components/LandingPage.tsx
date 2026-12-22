@@ -799,18 +799,19 @@ export function LandingPage({
                 </ul>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenWorkspace('rps-obe')}
-                className="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm sm:text-base transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
+              <a
+                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm sm:text-base text-center transition-all duration-200 cursor-pointer hover:-translate-y-0.5 block"
                 style={{
                   backgroundColor: '#FFBA49',
                   color: '#142B50',
                   boxShadow: 'var(--shadow-glow-gold)',
                 }}
               >
-                Mulai Gunakan Dosen AI Sekarang
-              </button>
+                Beli Paket Semester Sekarang
+              </a>
             </div>
 
             {/* Institutional / Campus Plan */}
