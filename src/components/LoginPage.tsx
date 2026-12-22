@@ -191,8 +191,8 @@ export function LoginPage({
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </div>
 
-        {/* Centered Card */}
-        <div className="flex-1 flex items-center justify-center px-4 sm:px-8 py-8">
+        {/* Card Container (top-aligned on mobile, vertically centered on desktop) */}
+        <div className="flex-1 flex items-start lg:items-center justify-center px-4 sm:px-8 pt-4 pb-24 sm:pt-8 lg:py-8">
           <div
             className="surface-card rounded-3xl w-full max-w-[440px] p-6 sm:p-8 space-y-6"
             style={{ boxShadow: 'var(--shadow-lg)' }}
