@@ -219,22 +219,52 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [currentUser]);
 
+  const userDocs = useMemo(() => {
+    if (!currentUser) return [];
+    if (currentUser.role === 'admin') return savedDocs;
+    return savedDocs.filter(
+      (d) => !d.userId || d.userId === currentUser.id || d.userEmail === currentUser.email
+    );
+  }, [savedDocs, currentUser]);
+
   const handleSaveSettings = (next: LecturerSettings) => {
     setSettings(next);
     try {
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+      if (currentUser) {
+        localStorage.setItem(`${STORAGE_KEYS.settings}-${currentUser.id}`, JSON.stringify(next));
+      }
     } catch {}
+    if (currentUser) {
+      void postToSheets({
+        action: 'saveSettings',
+        userId: currentUser.id,
+        userEmail: currentUser.email,
+        settings: next,
+      });
+    }
   };
 
   const handleSaveDoc = (doc: SavedDoc) => {
+    const scopedDoc: SavedDoc = {
+      ...doc,
+      userId: doc.userId || currentUser?.id,
+      userEmail: doc.userEmail || currentUser?.email,
+    };
     setSavedDocs((prev) => {
-      const next = [doc, ...prev];
+      const next = [scopedDoc, ...prev];
       try {
         localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(next));
       } catch {}
       return next;
     });
-    void postToSheets({ action: 'backupDocToDrive', doc });
+    void postToSheets({
+      action: 'backupDocToDrive',
+      userId: currentUser?.id || 'anon',
+      userEmail: currentUser?.email || 'tanpa-email',
+      userName: currentUser?.name || 'Dosen',
+      doc: scopedDoc,
+    });
   };
 
   const handleDeleteDoc = (id: string) => {
@@ -370,7 +400,7 @@ export function App() {
             initialToolId={initialToolId}
             settings={settings}
             onSaveSettings={handleSaveSettings}
-            savedDocs={savedDocs}
+            savedDocs={userDocs}
             onSaveDoc={handleSaveDoc}
             onDeleteDoc={handleDeleteDoc}
             currentUser={currentUser}

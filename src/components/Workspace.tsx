@@ -467,6 +467,8 @@ export function Workspace({
             provider: botConfig.waProvider,
             apiUrl: botConfig.waApiUrl,
             apiToken: botConfig.waApiToken,
+            userEmail: currentUser.email,
+            userName: currentUser.name,
           }),
         });
         const data = await res.json();

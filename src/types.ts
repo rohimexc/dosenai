@@ -62,6 +62,8 @@ export interface ToolDefinition {
 
 export interface SavedDoc {
   id: string;
+  userId?: string;
+  userEmail?: string;
   toolId: string;
   toolName: string;
   category: ToolCategory;
@@ -69,6 +71,7 @@ export interface SavedDoc {
   subtitle: string;
   promptSummary: string;
   htmlContent: string;
+  driveFileUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
