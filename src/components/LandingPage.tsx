@@ -290,23 +290,23 @@ export function LandingPage({
                   dokumen akademik berbasis OBE siap pakai.
                 </p>
 
-                <div className="hero-stagger flex flex-wrap items-center gap-3.5 pt-1">
+                <div className="hero-stagger flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => onOpenWorkspace('rps-obe')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[50px] px-6 rounded-xl text-sm sm:text-base font-bold text-white transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
                     style={{
                       backgroundColor: 'var(--accent-teal)',
                       boxShadow: 'var(--shadow-glow-teal)',
                     }}
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 shrink-0" />
                     <span>Coba Generator Sekarang</span>
                   </button>
 
                   <a
                     href="#harga"
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm sm:text-base font-bold border transition-all duration-200 hover:-translate-y-0.5"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-[50px] px-5 rounded-xl text-sm sm:text-base font-bold border transition-all duration-200 hover:-translate-y-0.5"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--border-strong)',
@@ -314,7 +314,7 @@ export function LandingPage({
                     }}
                   >
                     <span>Rp120.000 / Semester</span>
-                    <ArrowRight className="w-4 h-4" style={{ color: 'var(--accent-brand)' }} />
+                    <ArrowRight className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-brand)' }} />
                   </a>
                 </div>
 
