@@ -1951,7 +1951,7 @@ export function Workspace({
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               <a
-                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI"
+                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI&ref=ROHIM"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center px-5 h-[40px] rounded-xl text-xs font-extrabold cursor-pointer transition-transform hover:-translate-y-0.5"

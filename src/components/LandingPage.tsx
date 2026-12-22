@@ -800,7 +800,7 @@ export function LandingPage({
               </div>
 
               <a
-                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI"
+                href="https://diginusstore.vercel.app/index.html?cari=Dosen%20AI&ref=ROHIM"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm sm:text-base text-center transition-all duration-200 cursor-pointer hover:-translate-y-0.5 block"
